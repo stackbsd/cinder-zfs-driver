@@ -335,7 +335,10 @@ class ZFSVolumeDriver(driver.VolumeDriver):
     @log_call
     def revert_to_snapshot(self, context, volume, snapshot):
         """Roll the zvol back to the snapshot."""
-        self._execute('zfs', 'rollback', self._snapshot_dataset(snapshot))
+        # -r as a newer snapshot taken outside cinder blocks a plain rollback
+        self._execute(
+            'zfs', 'rollback', '-r', self._snapshot_dataset(snapshot)
+        )
 
     def snapshot_revert_use_temp_snapshot(self):
         """Report that revert needs no temporary snapshot."""
